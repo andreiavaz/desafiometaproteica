@@ -1,20 +1,33 @@
 import { PRODUCT_CONFIG } from '../config/productConfig';
 
+type FbqFunction = ((...args: unknown[]) => void) & {
+  callMethod?: (...args: unknown[]) => void;
+  queue: unknown[];
+  push: FbqFunction;
+  loaded: boolean;
+  version: string;
+};
+
 declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
-    fbq?: (...args: unknown[]) => void;
+    fbq?: FbqFunction;
+    _fbq?: FbqFunction;
   }
 }
 
+let trackingInitialized = false;
+
 /**
- * Inicialização preparada para Google Analytics 4 e Meta Pixel.
- * Nenhum script externo é carregado enquanto os IDs em PRODUCT_CONFIG.tracking
- * estiverem vazios ou enquanto não houver consentimento explícito configurado.
+ * Inicializa Google Analytics 4 e Meta Pixel quando configurados.
  */
 export function initTrackingIfConsented(hasUserConsent = false): void {
-  if (typeof window === 'undefined' || typeof document === 'undefined') {
+  if (
+    trackingInitialized ||
+    typeof window === 'undefined' ||
+    typeof document === 'undefined'
+  ) {
     return;
   }
 
@@ -24,6 +37,8 @@ export function initTrackingIfConsented(hasUserConsent = false): void {
   if (requireConsentBeforeInit && !hasUserConsent) {
     return;
   }
+
+  trackingInitialized = true;
 
   if (ga4MeasurementId.trim().length > 0) {
     const gaScript = document.createElement('script');
@@ -41,18 +56,51 @@ export function initTrackingIfConsented(hasUserConsent = false): void {
     window.gtag('config', ga4MeasurementId.trim(), { anonymize_ip: true });
   }
 
-  if (metaPixelId.trim().length > 0) {
-    const fbScript = document.createElement('script');
-    fbScript.async = true;
-    fbScript.src = 'https://connect.facebook.net/en_US/fbevents.js';
-    document.head.appendChild(fbScript);
+  const cleanPixelId = metaPixelId.trim();
+  if (cleanPixelId.length > 0) {
+    if (!window.fbq) {
+      const fbqStub: FbqFunction = ((...args: unknown[]) => {
+        if (fbqStub.callMethod) {
+          fbqStub.callMethod(...args);
+        } else {
+          fbqStub.queue.push(args);
+        }
+      }) as FbqFunction;
 
-    const fbqFn = (...args: unknown[]) => {
-      (fbqFn as unknown as { queue: unknown[] }).queue.push(args);
-    };
-    (fbqFn as unknown as { queue: unknown[] }).queue = [];
-    window.fbq = fbqFn;
-    window.fbq('init', metaPixelId.trim());
+      fbqStub.push = fbqStub;
+      fbqStub.loaded = true;
+      fbqStub.version = '2.0';
+      fbqStub.queue = [];
+
+      window.fbq = fbqStub;
+      if (!window._fbq) {
+        window._fbq = fbqStub;
+      }
+
+      const firstScript = document.getElementsByTagName('script')[0];
+      const fbScript = document.createElement('script');
+      fbScript.async = true;
+      fbScript.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      if (firstScript?.parentNode) {
+        firstScript.parentNode.insertBefore(fbScript, firstScript);
+      } else {
+        document.head.appendChild(fbScript);
+      }
+    }
+
+    window.fbq('init', cleanPixelId);
     window.fbq('track', 'PageView');
   }
+}
+
+export function trackInitiateCheckout(): void {
+  if (typeof window === 'undefined' || !window.fbq) {
+    return;
+  }
+
+  window.fbq('track', 'InitiateCheckout', {
+    content_name: PRODUCT_CONFIG.productName,
+    value: Number((PRODUCT_CONFIG.salePriceCents / 100).toFixed(2)),
+    currency: 'BRL',
+  });
 }

@@ -3,6 +3,6 @@ import App from './App.tsx';
 import './index.css';
 import {initTrackingIfConsented} from './utils/tracking.ts';
 
-initTrackingIfConsented(false);
+initTrackingIfConsented(true);
 
 createRoot(document.getElementById('root')!).render(<App />);

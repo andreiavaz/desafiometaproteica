@@ -124,9 +124,9 @@ export const PRODUCT_CONFIG: ProductConfig = {
     termsOfUseUrl: '',
   },
   tracking: {
-    metaPixelId: '',
+    metaPixelId: '1407604213914859',
     ga4MeasurementId: '',
-    requireConsentBeforeInit: true,
+    requireConsentBeforeInit: false,
   },
 };
 

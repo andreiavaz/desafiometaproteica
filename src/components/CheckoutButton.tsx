@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { buildCheckoutUrl } from '../config/productConfig';
+import { trackInitiateCheckout } from '../utils/tracking';
 
 interface CheckoutButtonProps {
   label: string;
@@ -42,6 +43,7 @@ export function CheckoutButton({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={trackInitiateCheckout}
       className={`inline-flex items-center justify-center gap-2.5 rounded-2xl font-bold uppercase leading-snug text-center transition-all duration-200 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5EFE4] min-h-[48px] ${variantClasses} ${sizeClasses} ${
         fullWidth ? 'w-full' : ''
       } ${className}`}
