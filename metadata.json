@@ -1,0 +1,6 @@
+{
+  "name": "Desafio Meta Proteica em 7 Dias | Nutricionista Andreia Vaz",
+  "description": "Aprenda a organizar sua meta proteica mesmo com pouco apetite. Desafio de 7 dias com aulas, calculadora, missões e 4 bônus. Acesso vitalício por R$ 27,00.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
