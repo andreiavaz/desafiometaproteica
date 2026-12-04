@@ -5,11 +5,12 @@
 
 export type TestimonialItem = {
   id: string;
-  participantName: string;
+  participantName?: string;
   context?: string;
   quote?: string;
   photoUrl?: string;
   whatsappPrintUrl?: string;
+  whatsappPrintAlt?: string;
 };
 
 export interface ProductConfig {
@@ -116,7 +117,26 @@ export const PRODUCT_CONFIG: ProductConfig = {
     hundredGramsUrl: '',
     substitutionsUrl: '',
   },
-  testimonials: [],
+  testimonials: [
+    {
+      id: 'whatsapp-print-1',
+      whatsappPrintUrl: '/assets/aistudio/image_3f0dcc22.png',
+      whatsappPrintAlt:
+        'Print de mensagem no WhatsApp elogiando a praticidade de ter aulas, missões e calculadora de proteína no mesmo aplicativo pelo celular',
+    },
+    {
+      id: 'whatsapp-print-2',
+      whatsappPrintUrl: '/assets/aistudio/image_241fb3e1.png',
+      whatsappPrintAlt:
+        'Print de mensagem no WhatsApp relatando facilidade para distribuir melhor a proteína nas refeições e fazer substituições sem complicar a alimentação',
+    },
+    {
+      id: 'whatsapp-print-3',
+      whatsappPrintUrl: '/assets/aistudio/image_694d2f43.png',
+      whatsappPrintAlt:
+        'Print de mensagem no WhatsApp destacando a tabela de alimentos, sugestões de lanches, substituições e uso prático até no supermercado',
+    },
+  ],
   support: {
     contactLabel: '',
     contactHref: '',

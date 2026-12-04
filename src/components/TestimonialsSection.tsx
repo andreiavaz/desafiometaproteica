@@ -4,22 +4,31 @@ import { PRODUCT_CONFIG, type TestimonialItem } from '../config/productConfig';
 import { Reveal } from './Reveal';
 
 function TestimonialCard({ item }: { item: TestimonialItem }) {
+  const hasAuthorMeta = Boolean(
+    item.participantName || item.photoUrl || item.context
+  );
+
   return (
-    <article className="h-full rounded-3xl bg-[#F5EFE4] border border-[#32123F]/10 p-6 flex flex-col justify-between gap-5">
+    <article className="h-full rounded-3xl bg-[#F5EFE4] border border-[#32123F]/10 p-4 sm:p-5 flex flex-col justify-between gap-4">
       {item.whatsappPrintUrl && (
-        <div className="rounded-2xl overflow-hidden border border-[#32123F]/10 bg-[#FFFFFF]">
+        <div className="rounded-2xl overflow-hidden border border-[#32123F]/10 bg-[#FFFFFF] shadow-xs">
           <img
             src={item.whatsappPrintUrl}
-            alt={`Depoimento enviado por ${item.participantName}`}
+            alt={
+              item.whatsappPrintAlt ??
+              (item.participantName
+                ? `Depoimento enviado por ${item.participantName}`
+                : 'Depoimento de participante enviado pelo WhatsApp')
+            }
             loading="lazy"
             referrerPolicy="no-referrer"
-            className="w-full h-auto object-cover"
+            className="w-full h-auto block object-contain"
           />
         </div>
       )}
 
       {item.quote && (
-        <div>
+        <div className="px-1">
           <Quote className="w-5 h-5 text-[#DF82A0] mb-3" aria-hidden="true" />
           <p className="text-sm sm:text-base text-[#32123F] leading-relaxed">
             “{item.quote}”
@@ -27,25 +36,29 @@ function TestimonialCard({ item }: { item: TestimonialItem }) {
         </div>
       )}
 
-      <div className="flex items-center gap-3 pt-3 border-t border-[#32123F]/10">
-        {item.photoUrl && (
-          <img
-            src={item.photoUrl}
-            alt={`Foto de ${item.participantName}`}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="w-10 h-10 rounded-full object-cover border border-[#DF82A0]/50 shrink-0"
-          />
-        )}
-        <div>
-          <p className="text-sm font-bold text-[#32123F]">
-            {item.participantName}
-          </p>
-          {item.context && (
-            <p className="text-xs text-[#32123F]/70">{item.context}</p>
+      {hasAuthorMeta && (
+        <div className="flex items-center gap-3 pt-3 border-t border-[#32123F]/10 px-1">
+          {item.photoUrl && (
+            <img
+              src={item.photoUrl}
+              alt={`Foto de ${item.participantName ?? 'participante'}`}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="w-10 h-10 rounded-full object-cover border border-[#DF82A0]/50 shrink-0"
+            />
           )}
+          <div>
+            {item.participantName && (
+              <p className="text-sm font-bold text-[#32123F]">
+                {item.participantName}
+              </p>
+            )}
+            {item.context && (
+              <p className="text-xs text-[#32123F]/70">{item.context}</p>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </article>
   );
 }
